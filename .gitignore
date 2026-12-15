@@ -19,3 +19,9 @@ private/
 data/
 *.pdf
 *.pem
+*.key
+*.p12
+*.pfx
+*.bundle
+*.pgdump
+*.env
