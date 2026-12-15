@@ -75,11 +75,11 @@ The first-session tasks below are executable now. Each later milestone is a sepa
 
 **Interfaces** — npm run build type-checks and builds the web client. make setup installs locked dependencies and migrates. make dev runs API, worker and Vite. make test runs isolated checks.
 
-- [ ] Test an empty library, queued and failed imports, duplicate feedback and opening a page hit. Confirm failure without the client.
-- [ ] Add dark library, course context, PDF selection, upload state and document search through the same-origin /api proxy. Provide accessible errors and empty states.
-- [ ] Add local setup, status, shutdown and verification commands with lockfiles and synthetic-only CI.
-- [ ] Exercise the interface in a browser. Run the clean build, type checks, frontend and backend suites. Confirm no private files are tracked.
-- [ ] Commit the client and tooling. Track limitations explicitly.
+- [x] Test an empty library, queued and failed imports, duplicate feedback and opening a page hit. Confirm failure without the client.
+- [x] Add dark library, course context, PDF selection, upload state and document search through the same-origin /api proxy. Provide accessible errors and empty states.
+- [x] Add local setup, status, shutdown and verification commands with lockfiles and synthetic-only CI.
+- [x] Exercise the interface in a browser. Run the clean build, type checks, frontend and backend suites. Confirm no private files are tracked.
+- [x] Commit the client and tooling. Track limitations explicitly.
 
 ## Week 1 · Course data and a trustworthy answer
 
