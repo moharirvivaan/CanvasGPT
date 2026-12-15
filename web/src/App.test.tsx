@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import '@testing-library/jest-dom/vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from './App'
@@ -40,6 +40,7 @@ function openLibrary(documents: unknown[], post = { ...doc, duplicate: false }) 
       <App />
     </QueryClientProvider>,
   )
+  return client
 }
 
 it('offers an empty library and reports an existing import', async () => {
@@ -66,4 +67,21 @@ it('opens the matched page of the source', async () => {
   await userEvent.type(await screen.findByRole('searchbox'), 'conditional')
   const hit = await screen.findByText('Conditional probability')
   expect(hit.closest('a')).toHaveAttribute('href', '/api/documents/a/file#page=2')
+})
+
+it('keeps page hits cached when a status poll returns the same documents', async () => {
+  const client = openLibrary([doc])
+  await userEvent.type(await screen.findByRole('searchbox'), 'conditional')
+  await screen.findByText('Conditional probability')
+  await act(async () => {
+    await client.refetchQueries({ queryKey: ['documents'] })
+    await new Promise((done) => setTimeout(done, 10))
+  })
+  expect(client.getQueryCache().findAll({ queryKey: ['search', 1, 'conditional'] })).toHaveLength(1)
+})
+
+it('shows alternate filenames for a renamed duplicate in Imports', async () => {
+  openLibrary([{ ...doc, names: ['Lecture.pdf', 'Week 1.pdf'] }])
+  await userEvent.click(await screen.findByRole('button', { name: 'Imports' }))
+  expect(await screen.findByText(/Week 1.pdf/)).toBeVisible()
 })

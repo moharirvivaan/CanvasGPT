@@ -17,6 +17,9 @@ def extract(data: bytes) -> list[str]:
     size = 0
     for page in reader.pages:
         text = " ".join((page.extract_text() or "").replace("\x00", "").split())
+        # A malformed font can yield lone surrogates. Reject the document
+        # in the parser before the database transaction tries to store it.
+        text.encode("utf-8")
         size += len(text)
         if size > 8_000_000:
             raise ValueError("text size")

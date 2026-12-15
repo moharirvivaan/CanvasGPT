@@ -78,3 +78,28 @@ def test_bad_input_and_missing_pages(client):
         )
         assert result["status"] == expected and result["message"]
     assert client.get("/api/courses/1/search?q=variance").json()[0]["page"] == 2
+
+
+def test_broken_font_does_not_block_following_import(client):
+    from pypdf import PdfWriter
+    from pypdf.generic import DecodedStreamObject, NameObject
+
+    from canvasgpt.worker import run_once
+
+    # Broken font map from an otherwise valid page. Some exporters can
+    # leave a dangling UTF-16 surrogate in text decoded by PDF readers.
+    writer = PdfWriter(clone_from=BytesIO(pdf("A")))
+    cmap = DecodedStreamObject()
+    cmap.set_data(b"1 beginbfchar\n<41> <D800>\nendbfchar\n")
+    font = writer.pages[0]["/Resources"]["/Font"]["/F1"]
+    font[NameObject("/ToUnicode")] = writer._add_object(cmap)
+    data = BytesIO()
+    writer.write(data)
+    bad = upload(client, data.getvalue()).json()["id"]
+    good = upload(client, pdf("Binomial theorem")).json()["id"]
+
+    assert client.portal.call(run_once)
+    assert client.portal.call(run_once)
+    results = {d["id"]: d["status"] for d in client.get("/api/courses/1/documents").json()}
+    assert results[bad] == "failed"
+    assert results[good] == "ready"

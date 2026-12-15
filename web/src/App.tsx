@@ -76,6 +76,9 @@ function FileRow({ doc, activity }: { doc: DocumentInfo; activity: boolean }) {
       <FileText size={22} />
       <div className="rowInfo">
         <strong>{doc.names[0]}</strong>
+        {activity && doc.names.length > 1 && (
+          <small className="aliases">Also imported as {doc.names.slice(1).join(', ')}</small>
+        )}
         <small>
           {activity
             ? new Date(doc.added_at).toLocaleString()
@@ -140,7 +143,12 @@ function Materials({ course, activity }: { course: number; activity: boolean }) 
     return () => document.removeEventListener('keydown', shortcut)
   }, [activity])
   const hits = useQuery({
-    queryKey: ['search', course, query, docs.dataUpdatedAt],
+    queryKey: [
+      'search',
+      course,
+      query,
+      docs.data?.filter((d) => d.status === 'ready' || d.status === 'partial').map((d) => d.id),
+    ],
     queryFn: () => api.search(course, query),
     enabled: !!query && !activity,
   })
