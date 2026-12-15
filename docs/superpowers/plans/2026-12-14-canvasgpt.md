@@ -62,12 +62,12 @@ The first-session tasks below are executable now. Each later milestone is a sepa
 
 **Interfaces** — POST /api/courses/{course_id}/documents with multipart file returns document metadata. GET on the collection lists processing status. GET /api/courses/{course_id}/search?q=term returns page hits. GET /api/documents/{document_id}/file serves the original PDF. Worker run_once() processes at most one pending document.
 
-- [ ] Test a generated multipage PDF. Assert duplicate bytes in one course share one document, a second course remains separate, page 2 matches the query and retrieval opens the original bytes.
-- [ ] Test invalid input, a page without text, worker recovery after loss of a queue notification and a duplicate worker pass.
-- [ ] Run the failing tests before implementing persistence, extraction or search.
-- [ ] Save originals privately, persist the pending row before the Redis notification, lock pending jobs in Postgres and commit pages and terminal state together. Preserve blank page positions. Restrict search to the course.
-- [ ] Run pytest and verify the real worker completes a synthetic import through HTTP.
-- [ ] Commit the import and worker paths.
+- [x] Test a generated multipage PDF. Assert duplicate bytes in one course share one document, a second course remains separate, page 2 matches the query and retrieval opens the original bytes.
+- [x] Test invalid input, a page without text, worker recovery after loss of a queue notification and a duplicate worker pass.
+- [x] Run the failing tests before implementing persistence, extraction or search.
+- [x] Save originals privately, persist the pending row before the Redis notification, lock pending jobs in Postgres and commit pages and terminal state together. Preserve blank page positions. Restrict search to the course.
+- [x] Run pytest and verify the real worker completes a synthetic import through HTTP.
+- [x] Commit the import and worker paths.
 
 ### Task 3 · Browser library and repeatable development
 
